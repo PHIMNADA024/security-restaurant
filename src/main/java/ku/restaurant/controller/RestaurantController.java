@@ -1,5 +1,6 @@
 package ku.restaurant.controller;
 
+import ku.restaurant.dto.RestaurantRequest;
 import ku.restaurant.entity.Restaurant;
 import ku.restaurant.service.RestaurantService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 
 
 import java.util.List;
+import java.util.UUID;
+
 
 @RestController
 @RequestMapping("/api")
@@ -25,22 +28,22 @@ public class RestaurantController {
 	}
 
 	@PostMapping("/restaurants")
-	public Restaurant create(@RequestBody Restaurant restaurant) {
+	public Restaurant create(@RequestBody RestaurantRequest restaurant) {
 		return service.create(restaurant);
 	}
 
 	 @GetMapping("/restaurants/{id}")
-	public Restaurant getRestaurantById(@PathVariable int id) {
+	public Restaurant getRestaurantById(@PathVariable UUID id) {
 		return service.getRestaurantById(id);
 	}
 
 	@PutMapping("/restaurants")
-	public Restaurant update(@RequestBody Restaurant restaurant) {
+	public Restaurant update(@RequestBody RestaurantRequest restaurant) {
 		return service.update(restaurant);
 	}
 
 	@DeleteMapping("/restaurants/{id}")
-	public Restaurant delete(@PathVariable int id) {
+	public Restaurant delete(@PathVariable UUID id) {
 		return service.delete(id);
 	}
 
