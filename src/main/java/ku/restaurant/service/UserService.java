@@ -6,6 +6,7 @@ import ku.restaurant.entity.User;
 import ku.restaurant.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -24,6 +25,14 @@ public class UserService {
 
 	public boolean userExists(String username) {
 		return userRepository.existsByUsername(username);
+	}
+
+	public String getRole(String username) {
+		User user = userRepository.findByUsername(username);
+		if (user == null) {
+			throw new UsernameNotFoundException("User not found: " + username);
+		}
+		return user.getRole();
 	}
 
 	public void createUser(SignupRequest request) {

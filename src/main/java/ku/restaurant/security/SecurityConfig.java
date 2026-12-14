@@ -13,9 +13,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 
 @Configuration
 public class SecurityConfig {
+
+   public static final String AUTH_COOKIE_NAME = "__Host-token";
 
    private UnauthorizedEntryPointJwt unauthorizedHandler;
 
@@ -31,6 +34,11 @@ public class SecurityConfig {
        return new JwtAuthFilter();
    }
 
+   @Bean
+   public JwtCookieAuthFilter authenticationJwtCookieFilter() {
+       return new JwtCookieAuthFilter();
+   }
+
 
    @Bean
    public AuthenticationManager authenticationManager(
@@ -42,6 +50,7 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
+				.cors(Customizer.withDefaults())
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(sessionMnt -> sessionMnt
 						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -56,7 +65,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.DELETE, "/api/restaurants").hasAnyAuthority("ROLE_ADMIN")
 						.requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
 						.anyRequest().authenticated());
-		http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
+		http.addFilterBefore(authenticationJwtCookieFilter(), UsernamePasswordAuthenticationFilter.class);
 
 		return http.build();
 	}
