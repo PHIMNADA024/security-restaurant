@@ -34,6 +34,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import ku.restaurant.dto.UserInfoResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.Map;
@@ -42,6 +44,8 @@ import java.util.Collections;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthenticationController {
+
+	private static final Logger logger = LoggerFactory.getLogger(AuthenticationController.class);
 
 	@Value("${google.clientId}")
    	private String googleClientId;
@@ -134,6 +138,11 @@ public class AuthenticationController {
 		String name = (String) idToken.getPayload().get("name");
 
 		User user = userService.findOrCreateGoogleUser(email, name);
+		logger.info(
+				"Successful Google sign-in: user={}, roles={}",
+				user.getUsername(),
+				user.getRole()
+		);
 		String token = jwtUtils.generateToken(user.getUsername());
 
 		// Create session cookie

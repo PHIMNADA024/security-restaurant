@@ -4,6 +4,7 @@ package ku.restaurant.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
@@ -49,20 +50,22 @@ public class JwtUtil {
    }
    // Get username from JWT token
    public String getUsernameFromToken(String token) {
-       return Jwts.parser()
-               .verifyWith(key).build()
-               .parseSignedClaims(token)
-               .getPayload().getSubject();
+       return parseClaims(token).getSubject();
    }
    // Validate JWT token
    public boolean validateJwtToken(String token) {
+       parseClaims(token);
+       return true;
+   }
+
+   private Claims parseClaims(String token) {
        try {
-           Jwts.parser()
+           return Jwts.parser()
                    .verifyWith(key).build()
-                   .parseSignedClaims(token);
-           return true;
+                   .parseSignedClaims(token)
+                   .getPayload();
        } catch (JwtException | IllegalArgumentException e) {
-           return false;
+           throw new BadCredentialsException("Invalid or expired JWT token", e);
        }
    }
 
